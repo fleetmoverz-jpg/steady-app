@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady">
+<meta name="description" content="Steady: an ADHD-friendly budget app. One number shows what is safe to spend today.">
+<title>Steady · ADHD Budget</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6f5e'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23e3efe9'/%3E%3C/svg%3E">
+<style>/* Steady: calm, low-stimulation palette. Light by default, follows the device's dark mode. */
+:root {
+  --bg: #f6f7f4; --card: #ffffff; --ink: #1f2a26; --muted: #5d6b65; --line: #e3e7e2;
+  --brand: #2f6f5e; --brand-ink: #ffffff; --brand-soft: #e3efe9;
+  --amber: #a86a12; --amber-soft: #fbf0dc; --sky: #2d5f8a; --sky-soft: #e4eef7;
+  --shadow: 0 1px 2px rgba(31,42,38,.06), 0 4px 14px rgba(31,42,38,.06);
+  --r: 16px; --r-sm: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --card: #1b2220; --ink: #e8eeeb; --muted: #9aa8a2; --line: #2a3330;
+  --brand: #6cc0a5; --brand-ink: #0f1a16; --brand-soft: #1f3a31;
+  --amber: #e6b25c; --amber-soft: #3a2e1a; --sky: #8bb9e3; --sky-soft: #1c2c3b;
+  --shadow: none; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --card: #1b2220; --ink: #e8eeeb; --muted: #9aa8a2; --line: #2a3330;
+  --brand: #6cc0a5; --brand-ink: #0f1a16; --brand-soft: #1f3a31;
+  --amber: #e6b25c; --amber-soft: #3a2e1a; --sky: #8bb9e3; --sky-soft: #1c2c3b;
+  --shadow: none; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--font); -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.brandname { font-weight: 700; letter-spacing: .2px; display: flex; gap: 8px; align-items: center; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--brand); }
+.iconbtn { background: none; border: 0; padding: 8px; border-radius: 10px; color: var(--muted); }
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; border: 1px solid var(--line); }
+.stack { display: grid; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: center; }
+.between { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.tiny { font-size: 12.5px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
+
+/* hero number */
+.hero { text-align: center; padding: 26px 18px 20px; }
+.hero .label { font-size: 15px; color: var(--muted); }
+.hero .big { font-size: clamp(44px, 14vw, 64px); font-weight: 750; letter-spacing: -1px; line-height: 1.05; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.hero .sub { font-size: 15px; color: var(--muted); }
+.hero.over .big { color: var(--amber); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 13px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.pill.amber { background: var(--amber-soft); color: var(--amber); }
+.pill.sky { background: var(--sky-soft); color: var(--sky); }
+
+.btn { border: 0; border-radius: 14px; padding: 14px 18px; font-weight: 650; background: var(--brand); color: var(--brand-ink); width: 100%; font-size: 17px; }
+.btn.secondary { background: var(--brand-soft); color: var(--brand); }
+.btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid var(--line); }
+.btn.small { padding: 9px 12px; font-size: 15px; width: auto; border-radius: 11px; }
+.btn.danger { background: var(--amber-soft); color: var(--amber); }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.list { display: grid; gap: 0; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .grow { flex: 1; min-width: 0; }
+.item .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amt { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.check { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); flex: none; display: grid; place-items: center; color: var(--brand-ink); }
+.check.on { background: var(--brand); border-color: var(--brand); }
+.empty { text-align: center; padding: 18px 8px; color: var(--muted); }
+
+/* bottom nav */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+.nav .in { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; width: 100%; }
+.nav button { background: none; border: 0; padding: 10px 4px 12px; display: grid; justify-items: center; gap: 2px; font-size: 12.5px; color: var(--muted); }
+.nav button[aria-current="page"] { color: var(--brand); font-weight: 700; }
+.nav svg { width: 24px; height: 24px; }
+
+/* sheet (modal) */
+.scrim { position: fixed; inset: 0; background: rgba(10,16,14,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; overflow: auto; animation: up .18s ease-out; }
+@media (min-width: 700px) { .scrim { align-items: center; } .sheet { border-radius: 22px; } }
+@keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -6px auto 12px; }
+
+/* keypad */
+.display { font-size: 44px; font-weight: 750; text-align: center; font-variant-numeric: tabular-nums; padding: 6px 0 2px; min-height: 60px; }
+.quick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.quick button { border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 14px; font-weight: 600; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keys button { border: 0; background: var(--bg); border-radius: 14px; padding: 14px 0; font-size: 22px; font-weight: 600; }
+
+/* forms */
+label.field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+label.field .hint { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+input[type=text], input[type=number], input[type=date], select {
+  width: 100%; padding: 12px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-size: 17px; }
+input:focus, select:focus { border-color: var(--brand); outline: none; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { border: 0; background: none; padding: 9px 6px; border-radius: 9px; font-weight: 600; font-size: 14.5px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 7px 12px; font-size: 14.5px; }
+.chips button.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 650; }
+
+/* goals */
+.bar { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.bar > i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+
+.banner { border-radius: var(--r-sm); padding: 12px 14px; background: var(--sky-soft); color: var(--sky); font-size: 14.5px; }
+.banner.amber { background: var(--amber-soft); color: var(--amber); }
+.banner b { color: inherit; }
+.toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; z-index: 30; max-width: 90vw; }
+.steps { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+.steps i { width: 26px; height: 5px; border-radius: 3px; background: var(--line); }
+.steps i.on { background: var(--brand); }
+.howto p { margin: 0 0 10px; }
+.mathline { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.mathline:first-child { border-top: 0; }
+.mathline.total { font-weight: 750; border-top: 1.5px solid var(--line); }
+.demo-flag { text-align: center; font-size: 13px; padding: 6px; background: var(--sky-soft); color: var(--sky); }
+.hide { display: none !important; }
+#app { overflow-wrap: break-word; }
+#app h1, #app h2, #app h3, #app b, #app strong { overflow-wrap: anywhere; }
+.row > *, .card > * { min-width: 0; }
+.stack, .list { grid-template-columns: minmax(0, 1fr); }
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px;font-family:sans-serif">Loading Steady… If this stays, please turn on JavaScript.</p></div>
+<script>window.STEADY_SW=true;</script>
+<script>/* Steady: money logic. Pure functions, no DOM. Dates are local "YYYY-MM-DD" strings. */
+(function (root) {
+  'use strict';
+
+  // ---------- dates ----------
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function todayISO(now) { return toISO(now ? new Date(now) : new Date()); }
+  function addDays(s, n) { const d = parseISO(s); d.setDate(d.getDate() + n); return toISO(d); }
+  function daysBetween(a, b) { // b - a in whole days
+    return Math.round((parseISO(b) - parseISO(a)) / 86400000);
+  }
+  function daysInMonth(y, m0) { return new Date(y, m0 + 1, 0).getDate(); }
+  function addMonths(s, n, day) { // keep "day" (1-31) clamped to month length
+    const d = parseISO(s); const y = d.getFullYear(); const m = d.getMonth() + n;
+    const ty = y + Math.floor(m / 12); const tm = ((m % 12) + 12) % 12;
+    const dd = Math.min(day || d.getDate(), daysInMonth(ty, tm));
+    return toISO(new Date(ty, tm, dd));
+  }
+
+  // ---------- money ----------
+  function round2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function num(x) { const n = Number(x); return isFinite(n) ? n : 0; }
+
+  // ---------- pay schedule ----------
+  // income: {mode:'regular'|'irregular', freq:'weekly'|'biweekly'|'semimonthly'|'monthly', nextPayday, amount, planUntil}
+  function nextPayAfter(dateISO, freq, inc) {
+    switch (freq) {
+      case 'weekly': return addDays(dateISO, 7);
+      case 'biweekly': return addDays(dateISO, 14);
+      case 'fourweekly': return addDays(dateISO, 28);
+      case 'semimonthly': { // two days a month, e.g. [1,15] or [15,31]; 31 = last day
+        const days = (inc && inc.days && inc.days.length === 2 ? inc.days : [1, 15]).map(Number).sort((a, b) => a - b);
+        const d = parseISO(dateISO); let y = d.getFullYear(), m = d.getMonth();
+        for (let k = 0; k < 3; k++) {
+          for (const dd of days) {
+            const iso = toISO(new Date(y, m, Math.min(dd, daysInMonth(y, m))));
+            if (iso > dateISO) return iso;
+          }
+          m++; if (m > 11) { m = 0; y++; }
+        }
+        return addMonths(dateISO, 1);
+      }
+      case 'monthly':
+      default: return addMonths(dateISO, 1);
+    }
+  }
+  // Roll a stored payday forward until it is today or later.
+  function rollPayday(nextPayday, freq, today, inc) {
+    let p = nextPayday; let guard = 0;
+    while (p < today && guard++ < 400) p = nextPayAfter(p, freq, inc);
+    return p;
+  }
+  function horizon(state, today) {
+    const inc = state.income || {};
+    if (inc.mode === 'irregular') {
+      let h = inc.planUntil && inc.planUntil > today ? inc.planUntil : addDays(today, 14);
+      return h;
+    }
+    if (!inc.nextPayday) return addDays(today, 14);
+    let p = rollPayday(inc.nextPayday, inc.freq || 'monthly', today, inc);
+    if (p === today) p = nextPayAfter(p, inc.freq || 'monthly', inc); // payday is today: plan to the one after
+    return p;
+  }
+
+  // ---------- bills ----------
+  // bill: {id, name, amount, repeat:'monthly'|'weekly'|'biweekly'|'yearly'|'once', day (monthly), date (anchor ISO)}
+  function occurrences(bill, fromISO, toISO_) { // dates d with fromISO <= d < toISO_
+    const out = []; const r = bill.repeat || 'monthly';
+    if (r === 'once') { if (bill.date >= fromISO && bill.date < toISO_) out.push(bill.date); return out; }
+    if (r === 'monthly') {
+      const day = Number(bill.day) || 1;
+      const f = parseISO(fromISO);
+      let cur = toISO(new Date(f.getFullYear(), f.getMonth(), Math.min(day, daysInMonth(f.getFullYear(), f.getMonth()))));
+      let guard = 0;
+      // start one month back to be safe
+      cur = addMonths(cur, -1, day);
+      while (cur < toISO_ && guard++ < 60) { if (cur >= fromISO) out.push(cur); cur = addMonths(cur, 1, day); }
+      return out;
+    }
+    const step = r === 'weekly' ? 7 : r === 'biweekly' ? 14 : null;
+    if (step) {
+      let cur = bill.date; let guard = 0;
+      if (cur > fromISO) { while (cur > fromISO && guard++ < 2000) cur = addDays(cur, -step); }
+      else { while (addDays(cur, step) <= fromISO && guard++ < 2000) cur = addDays(cur, step); }
+      guard = 0;
+      while (cur < toISO_ && guard++ < 400) { if (cur >= fromISO) out.push(cur); cur = addDays(cur, step); }
+      return out;
+    }
+    if (r === 'yearly') {
+      const a = parseISO(bill.date); const f = parseISO(fromISO);
+      for (let y = f.getFullYear() - 1; y <= f.getFullYear() + 2; y++) {
+        const dd = Math.min(a.getDate(), daysInMonth(y, a.getMonth()));
+        const iso = toISO(new Date(y, a.getMonth(), dd));
+        if (iso >= fromISO && iso < toISO_) out.push(iso);
+      }
+      return out;
+    }
+    return out;
+  }
+  function paidKey(billId, dateISO) { return billId + '|' + dateISO; }
+
+  // Unpaid bill occurrences from (today - lookback) up to horizon. Overdue = date < today.
+  function billsDue(state, today, until) {
+    const paid = new Set(state.paid || []);
+    const look = addDays(today, -60);
+    const list = [];
+    for (const b of state.bills || []) {
+      // a bill only counts from the day it was added (b.start), so old months never show as overdue
+      let from = b.start || state.billsStart || today;
+      if (from < look) from = look;
+      for (const d of occurrences(b, from, until)) {
+        if (!paid.has(paidKey(b.id, d))) list.push({ id: b.id, name: b.name, amount: round2(num(b.amount)), date: d, overdue: d < today });
+      }
+    }
+    list.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.name.localeCompare(y.name)));
+    return list;
+  }
+
+  // ---------- goals ----------
+  // goal: {id, name, target, saved, perPeriod, setAsideKey}  setAsideKey = horizon ISO when this period's amount was moved
+  function goalsReserved(state, h) {
+    let t = 0;
+    for (const g of state.goals || []) {
+      const left = Math.max(0, num(g.target) - num(g.saved));
+      if (num(g.perPeriod) > 0 && g.movedFor !== h && left > 0) t += Math.min(num(g.perPeriod), left);
+    }
+    return round2(t);
+  }
+
+  // ---------- the main number ----------
+  function spentOn(state, dayISO) {
+    let t = 0; for (const s of state.spends || []) if (s.date === dayISO) t += num(s.amount); return round2(t);
+  }
+  function summary(state, nowMs) {
+    const today = todayISO(nowMs);
+    const h = horizon(state, today);
+    const daysLeft = Math.max(1, daysBetween(today, h));
+    const due = billsDue(state, today, h);
+    const billsTotal = round2(due.reduce((a, b) => a + b.amount, 0));
+    const buffer = round2(num(state.buffer));
+    const goals = goalsReserved(state, h);
+    const protectedTotal = round2(billsTotal + buffer + goals);
+    const balance = round2(num(state.balance));
+    const spentToday = spentOn(state, today);
+    const startOfDay = round2(balance + spentToday);
+    const free = round2(balance - protectedTotal);              // free until next money (after today's spends)
+    const perDayStart = round2((startOfDay - protectedTotal) / daysLeft);
+    const safeToday = round2(Math.max(0, perDayStart) - spentToday);
+    const perDayAfter = daysLeft > 1 ? round2(Math.max(0, free - Math.max(0, safeToday)) / (daysLeft - 1)) : 0;
+    return {
+      today, horizon: h, daysLeft, due, billsTotal, buffer, goals, protectedTotal, balance,
+      spentToday, free, perDayStart, safeToday, perDayAfter,
+      short: free < 0 ? round2(-free) : 0,
+      overdueCount: due.filter(d => d.overdue).length,
+    };
+  }
+
+  // "Money just came in": where an amount should go
+  function plan(state, amount, nowMs) {
+    const s = summary(state, nowMs);
+    const a = round2(num(amount));
+    const newBalance = round2(s.balance + a);
+    // For a regular payday arriving today, plan to the payday after.
+    const bills = s.billsTotal, buffer = s.buffer, goals = s.goals;
+    const freeAfter = round2(newBalance - bills - buffer - goals);
+    return {
+      amount: a, newBalance, bills, buffer, goals, free: freeAfter,
+      perDay: round2(Math.max(0, freeAfter) / s.daysLeft), daysLeft: s.daysLeft, horizon: s.horizon,
+      shortBy: freeAfter < 0 ? round2(-freeAfter) : 0,
+    };
+  }
+
+  // ---------- actions (return new state) ----------
+  function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+  function clone(s) { return JSON.parse(JSON.stringify(s)); }
+  function logSpend(state, amount, note, nowMs, dateISO) {
+    const s = clone(state); const a = round2(num(amount)); if (a <= 0) return s;
+    s.spends = s.spends || [];
+    s.spends.push({ id: uid(), amount: a, note: (note || '').slice(0, 60), date: dateISO || todayISO(nowMs), t: nowMs || Date.now() });
+    s.balance = round2(num(s.balance) - a);
+    return s;
+  }
+  function deleteSpend(state, id) {
+    const s = clone(state); const i = (s.spends || []).findIndex(x => x.id === id);
+    if (i >= 0) { s.balance = round2(num(s.balance) + num(s.spends[i].amount)); s.spends.splice(i, 1); }
+    return s;
+  }
+  function markPaid(state, billId, dateISO, takeFromBalance) {
+    const s = clone(state); s.paid = s.paid || [];
+    const k = paidKey(billId, dateISO);
+    if (!s.paid.includes(k)) {
+      s.paid.push(k);
+      const b = (s.bills || []).find(x => x.id === billId);
+      if (b && takeFromBalance !== false) s.balance = round2(num(s.balance) - num(b.amount));
+      s.paidLog = s.paidLog || []; s.paidLog.push({ k, amount: b ? num(b.amount) : 0, took: takeFromBalance !== false });
+    }
+    return s;
+  }
+  function unmarkPaid(state, billId, dateISO) {
+    const s = clone(state); const k = paidKey(billId, dateISO);
+    s.paid = (s.paid || []).filter(x => x !== k);
+    const log = (s.paidLog || []).find(x => x.k === k);
+    if (log && log.took) s.balance = round2(num(s.balance) + num(log.amount));
+    s.paidLog = (s.paidLog || []).filter(x => x.k !== k);
+    return s;
+  }
+  function moneyIn(state, amount, note, nowMs) {
+    const s = clone(state); const a = round2(num(amount)); if (a <= 0) return s;
+    const today = todayISO(nowMs);
+    s.balance = round2(num(s.balance) + a);
+    s.incomeLog = s.incomeLog || []; s.incomeLog.push({ id: uid(), amount: a, note: (note || '').slice(0, 60), date: today });
+    if (s.income && s.income.mode === 'regular' && s.income.nextPayday) {
+      // if today is (or is after) the payday, move to the next one
+      let p = s.income.nextPayday; let guard = 0;
+      while (p <= today && guard++ < 400) p = nextPayAfter(p, s.income.freq || 'monthly', s.income);
+      s.income.nextPayday = p;
+    }
+    return s;
+  }
+  function catchUp(state, newBalance, nowMs) {
+    const s = clone(state); s.balance = round2(num(newBalance)); s.lastCatchUp = todayISO(nowMs); return s;
+  }
+  function addToGoal(state, goalId, amount, h, fromBalance) {
+    const s = clone(state); const g = (s.goals || []).find(x => x.id === goalId); if (!g) return s;
+    const a = round2(num(amount)); if (a <= 0) return s;
+    g.saved = round2(num(g.saved) + a);
+    if (fromBalance) s.balance = round2(num(s.balance) - a);
+    if (h && num(g.perPeriod) > 0 && a >= Math.min(num(g.perPeriod), num(g.target) - (num(g.saved) - a))) g.movedFor = h;
+    return s;
+  }
+
+  const api = { toISO, parseISO, todayISO, addDays, daysBetween, addMonths, nextPayAfter, rollPayday, horizon,
+    occurrences, billsDue, goalsReserved, spentOn, summary, plan, logSpend, deleteSpend, markPaid, unmarkPaid,
+    moneyIn, catchUp, addToGoal, uid, round2 };
+  root.SteadyLogic = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Steady: UI. Plain JS, no libraries, no network. Data lives in this browser (localStorage). */
+(function () {
+  'use strict';
+  const L = window.SteadyLogic;
+  const DEMO = !!window.STEADY_DEMO;
+  const KEY = DEMO ? 'steady.demo.v1' : 'steady.v1';
+  const DEMO_SPEND_LIMIT = 25;
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  const app = $('#app');
+
+  // ---------- storage ----------
+  function load() {
+    try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return null;
+  }
+  let state = load();
+  let storageOk = true;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; }
+    catch (e) { storageOk = false; toast('Could not save on this device. Download a backup in More.'); }
+  }
+  function set(next) { state = next; save(); render(); }
+
+  // ---------- helpers ----------
+  const now = () => (window.__steadyNow ? window.__steadyNow() : Date.now());
+  const today = () => L.todayISO(now());
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function money(x, opts) {
+    const cur = (state && state.currency) || 'USD';
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: opts && opts.whole ? 0 : 2, minimumFractionDigits: opts && opts.whole ? 0 : 2 }).format(x);
+    } catch (e) { return cur + ' ' + Number(x).toFixed(2); }
+  }
+  function symbol() {
+    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: state.currency || 'USD' }).formatToParts(0).find(p => p.type === 'currency').value; }
+    catch (e) { return '$'; }
+  }
+  function niceDate(iso) {
+    const d = L.parseISO(iso); const t = today();
+    const diff = L.daysBetween(t, iso);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff === -1) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { weekday: diff > 0 && diff < 7 ? 'short' : undefined, month: 'short', day: 'numeric' });
+  }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  let toastTimer;
+  function toast(msg) {
+    let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600);
+  }
+  const ICON = {
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+    bills: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
+    goals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="5" y="10" width="14" height="10" rx="3"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  };
+
+  // ---------- example data ----------
+  function exampleState() {
+    const t = today();
+    const d = n => L.addDays(t, n);
+    const dayOf = n => L.parseISO(d(n)).getDate();
+    return {
+      v: 1, currency: 'USD', setupDone: true, example: true, buffer: 50, balance: 1240,
+      income: { mode: 'regular', freq: 'biweekly', nextPayday: d(9), amount: 1450 },
+      bills: [
+        { id: 'b1', name: 'Rent', amount: 650, repeat: 'monthly', day: dayOf(5), start: t },
+        { id: 'b2', name: 'Phone', amount: 45, repeat: 'monthly', day: dayOf(2), start: t },
+        { id: 'b3', name: 'Streaming', amount: 15.99, repeat: 'monthly', day: dayOf(12), start: t },
+        { id: 'b4', name: 'Car insurance', amount: 96, repeat: 'monthly', day: dayOf(20), start: t },
+      ],
+      goals: [{ id: 'g1', name: 'Emergency fund', target: 1000, saved: 240, perPeriod: 40 }],
+      spends: [
+        { id: 's1', amount: 6.5, note: 'Coffee', date: t, t: now() - 3600e3 },
+        { id: 's2', amount: 23.4, note: 'Groceries', date: d(-1), t: now() - 26 * 3600e3 },
+      ],
+      paid: [], view: 'today',
+    };
+  }
+  function blankState() {
+    return { v: 1, currency: guessCurrency(), setupDone: false, buffer: 0, balance: 0,
+      income: { mode: 'regular', freq: 'biweekly', nextPayday: L.addDays(today(), 7) }, bills: [], goals: [], spends: [], paid: [], view: 'today' };
+  }
+  function guessCurrency() {
+    try {
+      const loc = (navigator.language || 'en-US');
+      const map = { 'en-GB': 'GBP', 'en-AU': 'AUD', 'en-CA': 'CAD', 'en-NZ': 'NZD', 'en-IE': 'EUR', 'en-IN': 'INR', 'ur-PK': 'PKR', 'en-PK': 'PKR', 'en-ZA': 'ZAR' };
+      if (map[loc]) return map[loc];
+      if (/^(de|fr|es|it|nl|pt-PT|fi|el|sk|sl|et|lv|lt)/.test(loc)) return 'EUR';
+    } catch (e) {}
+    return 'USD';
+  }
+  const CURRENCIES = ['USD', 'GBP', 'EUR', 'CAD', 'AUD', 'NZD', 'INR', 'PKR', 'ZAR', 'AED', 'SAR', 'SGD', 'MYR', 'PHP', 'MXN', 'BRL', 'SEK', 'NOK', 'DKK', 'CHF', 'JPY'];
+
+  // ---------- sheets (modals) ----------
+  let sheetEl = null; let lastFocus = null;
+  function openSheet(html, onMount) {
+    closeSheet(true);
+    lastFocus = document.activeElement;
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    scrim.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + html + '</div>';
+    scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
+    document.body.appendChild(scrim); sheetEl = scrim;
+    const first = scrim.querySelector('[autofocus], input, select, button.primary');
+    if (onMount) onMount(scrim.querySelector('.sheet'));
+    if (first) setTimeout(() => first.focus(), 30);
+  }
+  function closeSheet(silent) { if (sheetEl) { sheetEl.remove(); sheetEl = null; if (!silent && lastFocus) try { lastFocus.focus(); } catch (e) {} } }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetEl) closeSheet(); });
+
+  // Keypad: returns a promise-like callback with the amount
+  function keypad(opts) {
+    let v = opts.start ? String(opts.start) : '';
+    const html = `
+      <h2>${esc(opts.title)}</h2>
+      ${opts.sub ? `<p class="muted small" style="margin:6px 0 0">${opts.sub}</p>` : ''}
+      <div class="display" aria-live="polite" id="kpv"></div>
+      ${opts.quick ? `<div class="quick">${[1, 5, 10, 20].map(q => `<button type="button" data-q="${q}">+${esc(symbol())}${q}</button>`).join('')}</div>` : ''}
+      <div class="keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => `<button type="button" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div>
+      ${opts.note ? `<label class="field" style="margin-top:12px">What for? <span class="hint">Optional</span><input type="text" id="kpnote" maxlength="60" placeholder="${esc(opts.notePlaceholder || 'e.g. groceries')}"></label>` : ''}
+      ${opts.extraHtml || ''}
+      <div class="btns" style="margin-top:14px"><button class="btn ghost" type="button" data-x>Cancel</button><button class="btn primary" type="button" data-ok>${esc(opts.ok || 'Save')}</button></div>`;
+    openSheet(html, sh => {
+      const disp = $('#kpv', sh);
+      const show = () => { disp.textContent = symbol() + (v || '0'); };
+      show();
+      sh.addEventListener('click', e => {
+        const k = e.target.closest('[data-k]'); const q = e.target.closest('[data-q]');
+        if (k) { const c = k.dataset.k;
+          if (c === '⌫') v = v.slice(0, -1);
+          else if (c === '.') { if (!v.includes('.')) v = (v || '0') + '.'; }
+          else { if (/\.\d\d$/.test(v)) return; if (v === '0') v = c; else v += c; if (v.length > 9) v = v.slice(0, 9); }
+          show(); }
+        if (q) { v = String(L.round2(Number(v || 0) + Number(q.dataset.q))); show(); }
+        if (e.target.closest('[data-x]')) closeSheet();
+        if (e.target.closest('[data-ok]')) {
+          const amt = Number(v || 0);
+          if (!(amt > 0) && !opts.allowZero) { disp.textContent = 'Type an amount'; setTimeout(show, 900); return; }
+          const note = $('#kpnote', sh) ? $('#kpnote', sh).value.trim() : '';
+          closeSheet(); opts.done(amt, note, sh);
+        }
+      });
+      // physical keyboard
+      sh.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('[data-ok]', sh).click(); return; }
+        if (/^[0-9.]$/.test(e.key)) { const b = sh.querySelector(`[data-k="${e.key}"]`); if (b) { b.click(); e.preventDefault(); } }
+        if (e.key === 'Backspace') { sh.querySelector('[data-k="⌫"]').click(); e.preventDefault(); }
+        if (e.key === 'Enter') { $('[data-ok]', sh).click(); e.preventDefault(); }
+      });
+      if (opts.mount) opts.mount(sh);
+    });
+  }
+
+  // ---------- actions ----------
+  function doLogSpend() {
+    if (DEMO && (state.spends || []).length >= DEMO_SPEND_LIMIT + 2) {
+      return openSheet(`<h2>That's the demo limit</h2><p class="muted">You've logged ${DEMO_SPEND_LIMIT} spends, enough to feel how a real week works. Everything you typed stays here to look at. The full app has no limits.</p><button class="btn" data-x>OK</button>`, sh => sh.addEventListener('click', e => { if (e.target.closest('[data-x]')) closeSheet(); }));
+    }
+    keypad({ title: 'Log a spend', quick: true, note: true, ok: 'Save spend', done: (amt, note) => {
+      const before = L.summary(state, now());
+      set(L.logSpend(state, amt, note, now()));
+      const after = L.summary(state, now());
+      if (after.safeToday >= 0) toast(`Saved. ${money(after.safeToday)} left for today.`);
+      else toast(`Saved. Today is ${money(-after.safeToday)} over, and that's OK. Tomorrow adjusts.`);
+      void before;
+    } });
+  }
+  function doMoneyIn() {
+    const isPayday = state.income.mode === 'regular';
+    keypad({ title: 'Money came in', sub: isPayday ? 'Your pay, or any money that landed in your account.' : 'Any money that landed: a client payment, tips, a refund.', note: true, notePlaceholder: isPayday ? 'e.g. paycheck' : 'e.g. client invoice', ok: 'Show me the plan', done: (amt, note) => showPlan(amt, note) });
+  }
+  function showPlan(amt, note) {
+    const p = L.plan(state, amt, now());
+    const until = niceDate(p.horizon);
+    const lines = [
+      ['Money in', money(p.amount)],
+      ['Now in your account', money(p.newBalance)],
+      ['Bills before ' + until, '− ' + money(p.bills)],
+      ['Safety buffer', '− ' + money(p.buffer)],
+      ['Goals this period', '− ' + money(p.goals)],
+    ];
+    openSheet(`
+      <h2>Here's where ${esc(money(p.amount))} goes</h2>
+      <p class="muted small" style="margin:6px 0 12px">Planned until ${esc(until)} (${plural(p.daysLeft, 'day')}).</p>
+      <div class="card" style="box-shadow:none">
+        ${lines.map(l => `<div class="mathline"><span>${esc(l[0])}</span><span>${esc(l[1])}</span></div>`).join('')}
+        <div class="mathline total"><span>Free to spend</span><span>${esc(money(p.free))}</span></div>
+      </div>
+      <p style="margin:14px 0 4px;font-size:17px">${p.free >= 0 ? `That's about <b>${esc(money(p.perDay))} a day</b>.` : `You're <b>${esc(money(p.shortBy))} short</b> for bills before ${esc(until)}. Check which bills can wait, or lower the buffer for now.`}</p>
+      ${state.income.mode === 'irregular' ? `<label class="field" style="margin-top:12px">Make this money last until <span class="hint">When do you expect more money? Change it if you're not sure. Shorter is safer.</span><input type="date" id="pu" value="${esc(p.horizon)}" min="${esc(L.addDays(today(), 1))}"></label>` : ''}
+      <div class="btns" style="margin-top:14px"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-ok>Add ${esc(money(p.amount))}</button></div>`, sh => {
+      sh.addEventListener('click', e => {
+        if (e.target.closest('[data-x]')) closeSheet();
+        if (e.target.closest('[data-ok]')) {
+          let s = L.moneyIn(state, amt, note, now());
+          const pu = $('#pu', sh); if (pu && pu.value) s.income.planUntil = pu.value;
+          closeSheet(); set(s); toast('Added. Your number is updated.');
+        }
+      });
+      const pu = $('#pu', sh);
+      if (pu) pu.addEventListener('change', () => { const s2 = JSON.parse(JSON.stringify(state)); s2.income.planUntil = pu.value; const tmp = state; state = s2; const v = pu.value; closeSheet(true); showPlan(amt, note); $('#pu').value = v; state = tmp; });
+    });
+  }
+  function doCatchUp() {
+    keypad({ title: 'Catch up in one step', sub: 'Been a few days or weeks? No problem. Open your banking app and type what is in your spending account right now. Steady starts fresh from there.', start: '', ok: 'Update balance', allowZero: true, done: amt => {
+      set(L.catchUp(state, amt, now())); toast('All caught up.');
+    } });
+  }
+  function payBill(b) {
+    openSheet(`<h2>Mark "${esc(b.name)}" paid?</h2>
+      <p class="muted">${esc(money(b.amount))}, due ${esc(niceDate(b.date))}.</p>
+      <div class="stack" style="margin-top:12px">
+        <button class="btn primary" data-a="take">Paid, take it off my balance</button>
+        <button class="btn secondary" data-a="keep">Paid, my balance already shows it</button>
+        <button class="btn ghost" data-x>Not yet</button>
+      </div>`, sh => sh.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]');
+      if (a) { closeSheet(); set(L.markPaid(state, b.id, b.date, a.dataset.a === 'take')); toast(`${b.name} is paid. Nice.`); }
+      if (e.target.closest('[data-x]')) closeSheet();
+    }));
+  }
+
+  // bill editor
+  function editBill(existing, onSave) {
+    const b = existing ? JSON.parse(JSON.stringify(existing)) : { id: L.uid(), name: '', amount: '', repeat: 'monthly', day: L.parseISO(today()).getDate(), date: today(), start: today() };
+    openSheet(`
+      <h2>${existing ? 'Edit bill' : 'Add a bill'}</h2>
+      <div class="stack" style="margin-top:12px">
+        ${existing ? '' : `<div class="chips" aria-label="Quick picks">${['Rent', 'Mortgage', 'Phone', 'Internet', 'Electric', 'Water', 'Car payment', 'Insurance', 'Streaming', 'Gym', 'Loan', 'Credit card'].map(n => `<button type="button" data-pick="${n}">${n}</button>`).join('')}</div>`}
+        <label class="field">Name<input type="text" id="bn" maxlength="40" value="${esc(b.name)}" placeholder="e.g. Phone"></label>
+        <label class="field">Amount (${esc(symbol())})<input type="number" id="ba" inputmode="decimal" step="0.01" min="0" value="${esc(b.amount)}" placeholder="0.00"></label>
+        <div class="field" style="display:grid;gap:6px;font-weight:600;font-size:15px">How often
+          <div class="seg" role="group" id="br">${[['monthly', 'Monthly'], ['biweekly', 'Every 2 wks'], ['weekly', 'Weekly'], ['yearly', 'Yearly'], ['once', 'Once']].map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${b.repeat === k}">${l}</button>`).join('')}</div>
+        </div>
+        <label class="field ${b.repeat === 'monthly' ? '' : 'hide'}" id="bdayw">Day of the month it's due <span class="hint">Pick 31 for "last day of the month".</span>
+          <select id="bday">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${Number(b.day) === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+        <label class="field ${b.repeat === 'monthly' ? 'hide' : ''}" id="bdatew"><span id="bdatel">${b.repeat === 'once' ? 'Due date' : 'Next due date'}</span><input type="date" id="bdate" value="${esc(b.date || today())}"></label>
+      </div>
+      <div class="btns" style="margin-top:16px">${existing ? '<button class="btn danger" data-del>Delete</button>' : '<button class="btn ghost" data-x>Cancel</button>'}<button class="btn primary" data-ok>Save bill</button></div>`, sh => {
+      sh.addEventListener('click', e => {
+        const r = e.target.closest('[data-r]');
+        if (r) { b.repeat = r.dataset.r; sh.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === r)); $('#bdayw', sh).classList.toggle('hide', b.repeat !== 'monthly'); $('#bdatew', sh).classList.toggle('hide', b.repeat === 'monthly'); $('#bdatel', sh).textContent = b.repeat === 'once' ? 'Due date' : 'Next due date'; }
+        const pk = e.target.closest('[data-pick]'); if (pk) { $('#bn', sh).value = pk.dataset.pick; $('#ba', sh).focus(); }
+        if (e.target.closest('[data-x]')) closeSheet();
+        if (e.target.closest('[data-del]')) {
+          if (e.target.dataset.sure) { const s = JSON.parse(JSON.stringify(state)); s.bills = s.bills.filter(x => x.id !== b.id); closeSheet(); set(s); toast('Bill deleted.'); }
+          else { e.target.dataset.sure = '1'; e.target.textContent = 'Tap again to delete'; }
+        }
+        if (e.target.closest('[data-ok]')) {
+          const name = $('#bn', sh).value.trim(); const amount = Number($('#ba', sh).value);
+          if (!name) { $('#bn', sh).focus(); $('#bn', sh).placeholder = 'Give it a name'; return; }
+          if (!(amount > 0)) { $('#ba', sh).focus(); return; }
+          b.name = name; b.amount = L.round2(amount); b.day = Number($('#bday', sh).value); b.date = $('#bdate', sh).value || today();
+          if (!b.start) b.start = today();
+          if (onSave) { closeSheet(); onSave(b); return; }
+          const s = JSON.parse(JSON.stringify(state)); s.bills = s.bills || [];
+          const i = s.bills.findIndex(x => x.id === b.id); if (i >= 0) s.bills[i] = b; else s.bills.push(b);
+          closeSheet(); set(s); toast(existing ? 'Bill updated.' : 'Bill added.');
+        }
+      });
+    });
+  }
+
+  function editGoal(existing) {
+    const g = existing ? JSON.parse(JSON.stringify(existing)) : { id: L.uid(), name: '', target: '', saved: 0, perPeriod: '' };
+    const per = state.income.mode === 'irregular' ? 'each time money comes in' : 'each payday';
+    openSheet(`<h2>${existing ? 'Edit goal' : 'New savings goal'}</h2>
+      <div class="stack" style="margin-top:12px">
+        ${existing ? '' : `<div class="chips">${['Emergency fund', 'Holiday', 'Car repairs', 'Gifts', 'Moving', 'Laptop', 'Eid / Christmas'].map(n => `<button type="button" data-pick="${n}">${n}</button>`).join('')}</div>`}
+        <label class="field">Name<input type="text" id="gn" maxlength="40" value="${esc(g.name)}" placeholder="e.g. Emergency fund"></label>
+        <label class="field">Target (${esc(symbol())})<input type="number" id="gt" inputmode="decimal" min="0" step="0.01" value="${esc(g.target)}"></label>
+        <label class="field">Already saved (${esc(symbol())}) <span class="hint">Money that is already in savings, not in your spending account.</span><input type="number" id="gs" inputmode="decimal" min="0" step="0.01" value="${esc(g.saved)}"></label>
+        <label class="field">Put aside ${per} (${esc(symbol())}) <span class="hint">Optional. Steady keeps this out of your safe-to-spend number until you move it.</span><input type="number" id="gp" inputmode="decimal" min="0" step="0.01" value="${esc(g.perPeriod)}"></label>
+      </div>
+      <div class="btns" style="margin-top:16px">${existing ? '<button class="btn danger" data-del>Delete</button>' : '<button class="btn ghost" data-x>Cancel</button>'}<button class="btn primary" data-ok>Save goal</button></div>`, sh => {
+      sh.addEventListener('click', e => {
+        const pk = e.target.closest('[data-pick]'); if (pk) { $('#gn', sh).value = pk.dataset.pick; $('#gt', sh).focus(); }
+        if (e.target.closest('[data-x]')) closeSheet();
+        if (e.target.closest('[data-del]')) {
+          if (e.target.dataset.sure) { const s = JSON.parse(JSON.stringify(state)); s.goals = s.goals.filter(x => x.id !== g.id); closeSheet(); set(s); toast('Goal deleted.'); }
+          else { e.target.dataset.sure = '1'; e.target.textContent = 'Tap again to delete'; }
+        }
+        if (e.target.closest('[data-ok]')) {
+          const name = $('#gn', sh).value.trim(); const target = Number($('#gt', sh).value);
+          if (!name) { $('#gn', sh).focus(); return; } if (!(target > 0)) { $('#gt', sh).focus(); return; }
+          g.name = name; g.target = L.round2(target); g.saved = L.round2(Number($('#gs', sh).value) || 0); g.perPeriod = L.round2(Number($('#gp', sh).value) || 0);
+          const s = JSON.parse(JSON.stringify(state)); s.goals = s.goals || [];
+          const i = s.goals.findIndex(x => x.id === g.id); if (i >= 0) s.goals[i] = g; else s.goals.push(g);
+          closeSheet(); set(s); toast('Goal saved.');
+        }
+      });
+    });
+  }
+  function addToGoal(g) {
+    const sum = L.summary(state, now());
+    keypad({ title: 'Add to ' + g.name, start: g.perPeriod && g.movedFor !== sum.horizon ? String(Math.min(g.perPeriod, Math.max(0, g.target - g.saved))) : '', ok: 'Add',
+      extraHtml: `<label class="row small" style="margin-top:12px;gap:8px"><input type="checkbox" id="fromb" checked style="width:20px;height:20px"> I moved this out of my spending account</label>`,
+      done: (amt, _n, sh) => { const from = sh.querySelector('#fromb') ? sh.querySelector('#fromb').checked : true; set(L.addToGoal(state, g.id, amt, sum.horizon, from)); toast(L.round2(g.saved + amt) >= g.target ? `${g.name} is done! 🎉` : 'Added. Every bit counts.'); } });
+  }
+
+  // ---------- views ----------
+  function viewToday() {
+    const s = L.summary(state, now());
+    const nextLabel = state.income.mode === 'irregular' ? 'until ' + niceDate(s.horizon) : 'until payday (' + niceDate(s.horizon) + ')';
+    const over = s.safeToday < 0;
+    const payToday = state.income.mode === 'regular' && state.income.nextPayday === today();
+    const todays = (state.spends || []).filter(x => x.date === today()).sort((a, b) => b.t - a.t);
+    const nextBills = s.due.slice(0, 3);
+    const lastBackup = state.lastBackup || null;
+    const needBackup = !DEMO && !state.example && (state.spends || []).length > 15 && (!lastBackup || L.daysBetween(lastBackup, today()) > 14);
+    return `
+      ${state.example ? `<div class="banner">You're looking at <b>example numbers</b>. Tap around to see how it works. <button class="btn small secondary" data-act="start-mine" style="margin-top:8px">Start with my own numbers</button></div>` : ''}
+      ${payToday ? `<div class="banner">It's payday! Has your money come in? <button class="btn small secondary" data-act="money-in" style="margin-left:6px">Add it</button></div>` : ''}
+      ${s.overdueCount ? `<div class="banner amber">${plural(s.overdueCount, 'bill')} looks unpaid. It's kept safe in your number. <button class="btn small secondary" data-nav="bills" style="margin-left:6px">Check bills</button></div>` : ''}
+      <section class="card hero ${over ? 'over' : ''}" aria-live="polite">
+        <div class="label">${over ? 'Today you are over by' : 'Safe to spend today'}</div>
+        <div class="big" id="safe">${esc(money(Math.abs(s.safeToday)))}</div>
+        <div class="sub">${over ? 'That happens. Tomorrow\'s number adjusts by itself.' : esc(money(Math.max(0, s.free))) + ' free ' + esc(nextLabel)}</div>
+        <div class="row" style="justify-content:center;margin-top:12px;flex-wrap:wrap">
+          <span class="pill">${plural(s.daysLeft, 'day')} to go</span>
+          <span class="pill sky">${esc(money(s.protectedTotal))} kept safe</span>
+        </div>
+        <button class="iconbtn small" data-act="how" style="margin-top:6px;text-decoration:underline">How is this worked out?</button>
+      </section>
+      <button class="btn" data-act="spend" id="logbtn">Log a spend</button>
+      <div class="btns"><button class="btn secondary" data-act="money-in">Money came in</button><button class="btn secondary" data-act="catchup">Catch up</button></div>
+      ${s.short ? `<div class="banner amber">Your bills and buffer need ${esc(money(s.short))} more than you have before ${esc(niceDate(s.horizon))}. Steady is keeping every bill safe first. You could lower the buffer in More, or check if a bill can move.</div>` : ''}
+      <section class="card">
+        <div class="row between"><h3>Spent today</h3><span class="amt">${esc(money(s.spentToday))}</span></div>
+        ${todays.length ? `<div class="list" style="margin-top:6px">${todays.map(x => `<div class="item"><div class="grow"><div class="name">${esc(x.note || 'Spend')}</div></div><span class="amt">${esc(money(x.amount))}</span><button class="iconbtn tiny" data-undo="${esc(x.id)}" aria-label="Remove this spend">Undo</button></div>`).join('')}</div>` : `<div class="empty small">Nothing yet. Tap "Log a spend" when you buy something.</div>`}
+      </section>
+      <section class="card">
+        <div class="row between"><h3>Coming up before ${esc(niceDate(s.horizon))}</h3><button class="iconbtn small" data-nav="bills">All bills</button></div>
+        ${nextBills.length ? `<div class="list" style="margin-top:6px">${nextBills.map(b => `<div class="item"><button class="check" data-pay="${esc(b.id)}|${esc(b.date)}" aria-label="Mark ${esc(b.name)} paid"></button><div class="grow"><div class="name">${esc(b.name)}</div><div class="tiny muted">${b.overdue ? 'Was due ' : ''}${esc(niceDate(b.date))}</div></div><span class="amt">${esc(money(b.amount))}</span></div>`).join('')}</div>` : `<div class="empty small">No bills before then. 🌿</div>`}
+      </section>
+      ${needBackup ? `<div class="banner">It's been a while since your last backup. <button class="btn small secondary" data-act="backup">Download a backup</button></div>` : ''}`;
+  }
+
+  function viewBills() {
+    const s = L.summary(state, now());
+    const t = today();
+    const upcoming = L.billsDue(state, t, L.addDays(t, 45));
+    const paidSet = new Set(state.paid || []);
+    const monthlyTotal = (state.bills || []).reduce((a, b) => a + (b.repeat === 'monthly' ? b.amount : b.repeat === 'weekly' ? b.amount * 52 / 12 : b.repeat === 'biweekly' ? b.amount * 26 / 12 : b.repeat === 'yearly' ? b.amount / 12 : 0), 0);
+    const recentPaid = [];
+    for (const b of state.bills || []) for (const d of L.occurrences(b, L.addDays(t, -31), L.addDays(t, 45))) if (paidSet.has(b.id + '|' + d)) recentPaid.push({ ...b, date: d });
+    recentPaid.sort((a, b) => (a.date < b.date ? 1 : -1));
+    const rep = { monthly: 'Monthly', biweekly: 'Every 2 weeks', weekly: 'Weekly', yearly: 'Yearly', once: 'One time' };
+    return `
+      <div class="row between"><h2>Bills</h2><button class="btn small" data-act="add-bill">+ Add bill</button></div>
+      <section class="card">
+        <h3>Next 6 weeks</h3>
+        <p class="tiny muted" style="margin:4px 0 0">Tap the circle when a bill is paid. Bills before ${esc(niceDate(s.horizon))} are kept out of your safe-to-spend number.</p>
+        ${upcoming.length ? `<div class="list" style="margin-top:6px">${upcoming.map(b => `<div class="item"><button class="check" data-pay="${esc(b.id)}|${esc(b.date)}" aria-label="Mark ${esc(b.name)} paid"></button><div class="grow"><div class="name">${esc(b.name)}</div><div class="tiny muted">${b.overdue ? 'Was due ' : ''}${esc(niceDate(b.date))}${b.date < s.horizon ? ' · kept safe' : ''}</div></div><span class="amt">${esc(money(b.amount))}</span></div>`).join('')}</div>` : `<div class="empty small">Nothing due in the next 6 weeks.</div>`}
+      </section>
+      ${recentPaid.length ? `<section class="card"><h3>Paid</h3><div class="list" style="margin-top:6px">${recentPaid.map(b => `<div class="item"><button class="check on" data-unpay="${esc(b.id)}|${esc(b.date)}" aria-label="Mark ${esc(b.name)} not paid">${ICON.tick}</button><div class="grow"><div class="name">${esc(b.name)}</div><div class="tiny muted">${esc(niceDate(b.date))}</div></div><span class="amt muted">${esc(money(b.amount))}</span></div>`).join('')}</div></section>` : ''}
+      <section class="card">
+        <div class="row between"><h3>All my bills</h3><span class="small muted">≈ ${esc(money(monthlyTotal, { whole: true }))} a month</span></div>
+        ${(state.bills || []).length ? `<div class="list" style="margin-top:6px">${state.bills.map(b => `<button class="item" data-edit-bill="${esc(b.id)}" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;padding-left:0;padding-right:0"><div class="grow"><div class="name">${esc(b.name)}</div><div class="tiny muted">${rep[b.repeat] || ''}${b.repeat === 'monthly' ? ' · day ' + b.day : ''}</div></div><span class="amt">${esc(money(b.amount))}</span></button>`).join('')}</div>` : `<div class="empty small">No bills yet. Add rent, phone, subscriptions: anything that leaves your account on a schedule.</div>`}
+      </section>`;
+  }
+
+  function viewGoals() {
+    const s = L.summary(state, now());
+    const goals = state.goals || [];
+    return `
+      <div class="row between"><h2>Savings goals</h2><button class="btn small" data-act="add-goal">+ New goal</button></div>
+      ${goals.length ? goals.map(g => { const pct = Math.min(100, Math.round(100 * g.saved / g.target)); const done = g.saved >= g.target; const waiting = g.perPeriod > 0 && g.movedFor !== s.horizon && !done; return `
+        <section class="card">
+          <div class="row between"><h3>${esc(g.name)}</h3><button class="iconbtn small" data-edit-goal="${esc(g.id)}">Edit</button></div>
+          <div class="row between small" style="margin:8px 0 6px"><span>${esc(money(g.saved))} of ${esc(money(g.target))}</span><span class="muted">${pct}%</span></div>
+          <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+          ${done ? `<p class="small" style="margin:10px 0 0">Done! 🎉 You did that.</p>` : waiting ? `<p class="small muted" style="margin:10px 0 0">${esc(money(Math.min(g.perPeriod, g.target - g.saved)))} is kept safe for this goal until you move it.</p>` : g.perPeriod > 0 ? `<p class="small muted" style="margin:10px 0 0">This period's amount is moved. ✓</p>` : ''}
+          ${done ? '' : `<button class="btn secondary" style="margin-top:12px" data-add-goal="${esc(g.id)}">Add money</button>`}
+        </section>`; }).join('') : `<section class="card empty">No goals yet. A small emergency fund is a great first one, even ${esc(money(5, { whole: true }))} a week helps.</section>`}`;
+  }
+
+  function viewMore() {
+    const inc = state.income;
+    const freqs = [['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks'], ['fourweekly', 'Every 4 weeks'], ['semimonthly', 'Twice a month'], ['monthly', 'Monthly']];
+    return `
+      <h2>More</h2>
+      <section class="card stack">
+        <h3>How I get paid</h3>
+        <div class="seg" role="group" id="mode"><button type="button" data-mode="regular" aria-pressed="${inc.mode === 'regular'}">Regular paycheck</button><button type="button" data-mode="irregular" aria-pressed="${inc.mode === 'irregular'}">It changes</button></div>
+        ${inc.mode === 'regular' ? `
+          <label class="field">How often<select id="freq">${freqs.map(([k, l]) => `<option value="${k}" ${inc.freq === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <div class="${inc.freq === 'semimonthly' ? '' : 'hide'}" id="semi"><div class="row"><label class="field" style="flex:1">First day<select id="sd1">${Array.from({ length: 31 }, (_, i) => `<option ${((inc.days || [1, 15])[0]) === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><label class="field" style="flex:1">Second day<select id="sd2">${Array.from({ length: 31 }, (_, i) => `<option ${((inc.days || [1, 15])[1]) === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label></div><p class="tiny muted">31 means the last day of the month.</p></div>
+          <label class="field">Next payday<input type="date" id="np" value="${esc(L.rollPayday(inc.nextPayday || today(), inc.freq || 'monthly', today(), inc))}"></label>` : `
+          <p class="small muted" style="margin:0">Each time money comes in, Steady asks how long it needs to last. You can change that date here too.</p>
+          <label class="field">Make my money last until<input type="date" id="pu2" value="${esc(L.horizon(state, today()))}" min="${esc(L.addDays(today(), 1))}"></label>`}
+        <label class="field">Safety buffer (${esc(symbol())}) <span class="hint">A small cushion Steady never counts as spendable. Even ${esc(money(20, { whole: true }))} helps with surprise costs.</span><input type="number" id="buf" inputmode="decimal" min="0" step="1" value="${esc(state.buffer || 0)}"></label>
+        <label class="field">Currency<select id="cur">${CURRENCIES.map(c => `<option ${state.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <label class="field">Look<select id="theme"><option value="">Match my device</option><option value="light" ${state.theme === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>Dark</option></select></label>
+      </section>
+      <section class="card stack">
+        <h3>Keep your data safe</h3>
+        <p class="small muted" style="margin:0">Your numbers live only on this device, in this browser. Nothing is sent anywhere. Download a backup now and then, and use it to move to a new phone or computer.</p>
+        <div class="btns"><button class="btn secondary" data-act="backup">Download backup</button><label class="btn secondary" style="text-align:center">Restore backup<input type="file" id="restore" accept=".json,application/json" class="hide"></label></div>
+        <button class="btn ghost" data-act="csv">Export spends (CSV)</button>
+        ${state.lastBackup ? `<p class="tiny muted" style="margin:0">Last backup: ${esc(niceDate(state.lastBackup))}</p>` : ''}
+      </section>
+      <section class="card stack">
+        <h3>Help</h3>
+        <button class="btn ghost" data-act="how">How the number is worked out</button>
+        <button class="btn ghost" data-act="tips">Tips for ADHD brains</button>
+      </section>
+      <section class="card stack">
+        <h3>Start over</h3>
+        <button class="btn danger" data-act="erase">Erase everything on this device</button>
+      </section>
+      <p class="tiny muted" style="text-align:center">Steady ${DEMO ? 'demo' : ''} · works offline · no account · no tracking</p>`;
+  }
+
+  function showHow() {
+    const s = L.summary(state, now());
+    openSheet(`<h2>How "safe to spend" is worked out</h2>
+      <div class="howto small" style="margin-top:10px">
+        <p>Steady starts with what's in your spending account, keeps money aside for what's coming, and spreads the rest over the days until your next money.</p>
+      </div>
+      <div class="card" style="box-shadow:none">
+        <div class="mathline"><span>In your account (start of today)</span><span>${esc(money(s.balance + s.spentToday))}</span></div>
+        <div class="mathline"><span>Bills before ${esc(niceDate(s.horizon))}</span><span>− ${esc(money(s.billsTotal))}</span></div>
+        <div class="mathline"><span>Safety buffer</span><span>− ${esc(money(s.buffer))}</span></div>
+        <div class="mathline"><span>Goals this period</span><span>− ${esc(money(s.goals))}</span></div>
+        <div class="mathline"><span>÷ days left</span><span>${s.daysLeft}</span></div>
+        <div class="mathline"><span>Per day</span><span>${esc(money(Math.max(0, s.perDayStart)))}</span></div>
+        <div class="mathline"><span>− spent today</span><span>${esc(money(s.spentToday))}</span></div>
+        <div class="mathline total"><span>Safe to spend today</span><span>${esc(money(s.safeToday))}</span></div>
+      </div>
+      <div class="howto small" style="margin-top:12px">
+        <p>If you spend less today, tomorrow's number goes up. If you spend more, it goes down a little each day. It never asks you to "fix" yesterday.</p>
+        <p>Steady never connects to your bank. If the numbers drift, tap <b>Catch up</b> and type your real balance.</p>
+      </div>
+      <button class="btn" data-x style="margin-top:6px">Got it</button>`, sh => sh.addEventListener('click', e => { if (e.target.closest('[data-x]')) closeSheet(); }));
+  }
+  function showTips() {
+    openSheet(`<h2>Tips for ADHD brains</h2>
+      <div class="howto" style="margin-top:10px">
+        <p><b>Log it while you're still holding the receipt.</b> Put Steady on your home screen next to the apps you spend in.</p>
+        <p><b>Only look at one number.</b> Everything else is there when you need it, not before.</p>
+        <p><b>Missed a week? Catch up, don't backfill.</b> Type your bank balance and carry on. Old spends don't matter now.</p>
+        <p><b>Payday ritual (2 minutes):</b> tap "Money came in", read the plan, move your goal money.</p>
+        <p><b>Add a buffer.</b> Even a small cushion stops one surprise from wrecking the week.</p>
+        <p><b>Impulse check:</b> before a buy, open Steady first. If it's more than today's number, wait one sleep.</p>
+      </div>
+      <button class="btn" data-x>Close</button>`, sh => sh.addEventListener('click', e => { if (e.target.closest('[data-x]')) closeSheet(); }));
+  }
+
+  // ---------- setup wizard ----------
+  let setup = null;
+  function viewSetup() {
+    const st = setup.step;
+    const total = 4;
+    const stepBar = `<div class="steps" aria-label="Step ${st} of ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < st ? 'on' : ''}"></i>`).join('')}</div>`;
+    if (st === 0) return `
+      <section class="card stack" style="text-align:center;padding:28px 20px">
+        <div class="dot" style="width:44px;height:44px;margin:0 auto"></div>
+        <h1 style="font-size:26px">Steady</h1>
+        <p class="muted" style="margin:0">One number that tells you what's safe to spend today. Made for ADHD brains: no spreadsheets, no bank login, no guilt.</p>
+        <button class="btn" data-act="setup-next">Set up with my numbers (2 min)</button>
+        <button class="btn secondary" data-act="try-example">Try it with example numbers first</button>
+        <p class="tiny muted" style="margin:0">Everything stays on this device.</p>
+      </section>`;
+    if (st === 1) return `${stepBar}<section class="card stack">
+        <h2>What's in your spending account right now?</h2>
+        <p class="small muted" style="margin:0">Open your banking app and copy the number. Don't count savings.</p>
+        <label class="field">Currency<select id="s-cur">${CURRENCIES.map(c => `<option ${setup.s.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <label class="field">Balance<input type="number" id="s-bal" inputmode="decimal" step="0.01" value="${esc(setup.s.balance || '')}" placeholder="0.00" autofocus></label>
+        <div class="btns"><button class="btn ghost" data-act="setup-back">Back</button><button class="btn" data-act="setup-next">Next</button></div></section>`;
+    if (st === 2) { const inc = setup.s.income; return `${stepBar}<section class="card stack">
+        <h2>How does money come in?</h2>
+        <div class="seg" role="group"><button type="button" data-smode="regular" aria-pressed="${inc.mode === 'regular'}">Regular paycheck</button><button type="button" data-smode="irregular" aria-pressed="${inc.mode === 'irregular'}">It changes</button></div>
+        ${inc.mode === 'regular' ? `
+          <label class="field">How often<select id="s-freq">${[['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks'], ['fourweekly', 'Every 4 weeks'], ['semimonthly', 'Twice a month'], ['monthly', 'Monthly']].map(([k, l]) => `<option value="${k}" ${inc.freq === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="field">Next payday<input type="date" id="s-np" value="${esc(inc.nextPayday)}" min="${esc(today())}"></label>` : `
+          <p class="small muted" style="margin:0">Freelance, tips, gig work, commission: perfect. Steady asks how long money needs to last, and spreads it out so you don't run dry.</p>
+          <label class="field">Make my current money last until <span class="hint">When do you next expect money? If you're not sure, pick a date further away. Safer.</span><input type="date" id="s-pu" value="${esc(inc.planUntil || L.addDays(today(), 14))}" min="${esc(L.addDays(today(), 1))}"></label>`}
+        <div class="btns"><button class="btn ghost" data-act="setup-back">Back</button><button class="btn" data-act="setup-next">Next</button></div></section>`; }
+    if (st === 3) return `${stepBar}<section class="card stack">
+        <h2>Add your bills</h2>
+        <p class="small muted" style="margin:0">Anything that leaves your account on a schedule. Add the big ones now. You can add the rest any time.</p>
+        ${setup.s.bills.length ? `<div class="list">${setup.s.bills.map(b => `<div class="item"><div class="grow"><div class="name">${esc(b.name)}</div><div class="tiny muted">${b.repeat === 'monthly' ? 'Monthly, day ' + b.day : esc(b.repeat)}</div></div><span class="amt">${esc(money(b.amount))}</span><button class="iconbtn tiny" data-srm="${esc(b.id)}" aria-label="Remove ${esc(b.name)}">Remove</button></div>`).join('')}</div>` : ''}
+        <button class="btn secondary" data-act="setup-addbill">+ Add a bill</button>
+        <div class="btns"><button class="btn ghost" data-act="setup-back">Back</button><button class="btn" data-act="setup-next">${setup.s.bills.length ? 'Next' : 'Skip for now'}</button></div></section>`;
+    if (st === 4) return `${stepBar}<section class="card stack">
+        <h2>Want a small safety buffer?</h2>
+        <p class="small muted" style="margin:0">A cushion that Steady never counts as spendable, for surprise costs. You can change it later.</p>
+        <div class="chips">${[0, 20, 50, 100, 200].map(v => `<button type="button" data-buf="${v}" class="${Number(setup.s.buffer) === v ? 'on' : ''}">${v ? esc(money(v, { whole: true })) : 'No buffer'}</button>`).join('')}</div>
+        <label class="field">Or type an amount<input type="number" id="s-buf" inputmode="decimal" min="0" step="1" value="${esc(setup.s.buffer || '')}"></label>
+        <div class="btns"><button class="btn ghost" data-act="setup-back">Back</button><button class="btn" data-act="setup-finish">Show my number</button></div></section>`;
+    return '';
+  }
+  function readSetupStep() {
+    const s = setup.s;
+    if (setup.step === 1) { s.currency = $('#s-cur').value; s.balance = L.round2(Number($('#s-bal').value) || 0); }
+    if (setup.step === 2) {
+      if (s.income.mode === 'regular') { s.income.freq = $('#s-freq').value; s.income.nextPayday = $('#s-np').value || L.addDays(today(), 7); }
+      else { s.income.planUntil = $('#s-pu').value || L.addDays(today(), 14); }
+    }
+    if (setup.step === 4) { const v = $('#s-buf').value; s.buffer = L.round2(Number(v) || 0); }
+  }
+
+  // ---------- render ----------
+  function applyTheme() { const t = state && state.theme; if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
+  function render() {
+    applyTheme();
+    if (!state) state = blankState();
+    if (!state.setupDone) {
+      if (!setup) setup = { step: 0, s: blankState() };
+      app.innerHTML = `${DEMO ? '<div class="demo-flag">Free demo · your numbers stay on this device</div>' : ''}<div class="wrap stack">${viewSetup()}</div>`;
+      document.querySelector('.nav') && document.querySelector('.nav').remove();
+      return;
+    }
+    const v = state.view || 'today';
+    const body = v === 'bills' ? viewBills() : v === 'goals' ? viewGoals() : v === 'more' ? viewMore() : viewToday();
+    app.innerHTML = `${DEMO ? '<div class="demo-flag">Free demo · ' + Math.max(0, DEMO_SPEND_LIMIT - (state.spends || []).length + 2) + ' spends left to try · full app has no limits</div>' : ''}
+      <div class="wrap"><header class="top"><div class="brandname"><span class="dot"></span>Steady</div><button class="iconbtn small" data-nav="more" aria-label="Settings">Settings</button></header></div>
+      <main class="wrap stack" style="padding-top:4px">${body}</main>
+      <nav class="nav" aria-label="Main"><div class="in">${[['today', 'Today'], ['bills', 'Bills'], ['goals', 'Goals'], ['more', 'More']].map(([k, l]) => `<button data-nav="${k}" ${v === k ? 'aria-current="page"' : ''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`;
+    bindMore();
+  }
+
+  function bindMore() {
+    const g = id => document.getElementById(id);
+    const upd = fn => { const s = JSON.parse(JSON.stringify(state)); fn(s); set(s); };
+    if (g('freq')) g('freq').onchange = e => upd(s => { s.income.freq = e.target.value; });
+    if (g('np')) g('np').onchange = e => upd(s => { if (e.target.value) s.income.nextPayday = e.target.value; });
+    if (g('sd1')) g('sd1').onchange = () => upd(s => { s.income.days = [Number(g('sd1').value), Number(g('sd2').value)]; });
+    if (g('sd2')) g('sd2').onchange = () => upd(s => { s.income.days = [Number(g('sd1').value), Number(g('sd2').value)]; });
+    if (g('pu2')) g('pu2').onchange = e => upd(s => { if (e.target.value) s.income.planUntil = e.target.value; });
+    if (g('buf')) g('buf').onchange = e => upd(s => { s.buffer = L.round2(Math.max(0, Number(e.target.value) || 0)); });
+    if (g('cur')) g('cur').onchange = e => upd(s => { s.currency = e.target.value; });
+    if (g('theme')) g('theme').onchange = e => upd(s => { s.theme = e.target.value || undefined; });
+    if (g('restore')) g('restore').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.steady || !d.data || typeof d.data.balance === 'undefined') throw 0; d.data.view = 'today'; set(d.data); toast('Backup restored.'); } catch (err) { toast("That file isn't a Steady backup."); } };
+      r.readAsText(f);
+    };
+  }
+
+  function download(name, text, type) {
+    const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+
+  document.addEventListener('click', e => {
+    if (sheetEl && sheetEl.contains(e.target)) return;
+    const nav = e.target.closest('[data-nav]');
+    if (nav) { const s = JSON.parse(JSON.stringify(state)); s.view = nav.dataset.nav; set(s); window.scrollTo(0, 0); return; }
+    const pay = e.target.closest('[data-pay]');
+    if (pay) { const [id, date] = pay.dataset.pay.split('|'); const b = state.bills.find(x => x.id === id); if (b) payBill({ ...b, date }); return; }
+    const unpay = e.target.closest('[data-unpay]');
+    if (unpay) { const [id, date] = unpay.dataset.unpay.split('|'); set(L.unmarkPaid(state, id, date)); toast('Marked as not paid.'); return; }
+    const undo = e.target.closest('[data-undo]');
+    if (undo) { set(L.deleteSpend(state, undo.dataset.undo)); toast('Spend removed.'); return; }
+    const eb = e.target.closest('[data-edit-bill]'); if (eb) { editBill(state.bills.find(x => x.id === eb.dataset.editBill)); return; }
+    const eg = e.target.closest('[data-edit-goal]'); if (eg) { editGoal(state.goals.find(x => x.id === eg.dataset.editGoal)); return; }
+    const ag = e.target.closest('[data-add-goal]'); if (ag) { addToGoal(state.goals.find(x => x.id === ag.dataset.addGoal)); return; }
+    const sm = e.target.closest('[data-mode]');
+    if (sm) { const s = JSON.parse(JSON.stringify(state)); s.income.mode = sm.dataset.mode; if (s.income.mode === 'regular' && !s.income.nextPayday) s.income.nextPayday = L.addDays(today(), 7); set(s); return; }
+    // setup
+    const smode = e.target.closest('[data-smode]'); if (smode) { setup.s.income.mode = smode.dataset.smode; render(); return; }
+    const bufc = e.target.closest('[data-buf]'); if (bufc) { setup.s.buffer = Number(bufc.dataset.buf); render(); return; }
+    const srm = e.target.closest('[data-srm]'); if (srm) { setup.s.bills = setup.s.bills.filter(b => b.id !== srm.dataset.srm); render(); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    const act = a.dataset.act;
+    if (act === 'spend') doLogSpend();
+    else if (act === 'money-in') doMoneyIn();
+    else if (act === 'catchup') doCatchUp();
+    else if (act === 'how') showHow();
+    else if (act === 'tips') showTips();
+    else if (act === 'add-bill') editBill(null);
+    else if (act === 'add-goal') editGoal(null);
+    else if (act === 'backup') {
+      const s = JSON.parse(JSON.stringify(state)); s.lastBackup = today(); state = s; save();
+      download('steady-backup-' + today() + '.json', JSON.stringify({ steady: 1, saved: new Date(now()).toISOString(), data: state }, null, 1), 'application/json');
+      toast('Backup downloaded. Keep it somewhere safe.'); render();
+    }
+    else if (act === 'csv') {
+      const rows = [['date', 'amount', 'note']].concat((state.spends || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1)).map(x => [x.date, x.amount, '"' + String(x.note || '').replace(/"/g, '""') + '"']));
+      download('steady-spends-' + today() + '.csv', rows.map(r => r.join(',')).join('\n'), 'text/csv'); toast('Spends exported.');
+    }
+    else if (act === 'erase') {
+      if (a.dataset.sure) { try { localStorage.removeItem(KEY); } catch (err) {} state = blankState(); setup = null; render(); toast('Erased. Fresh start.'); }
+      else { a.dataset.sure = '1'; a.textContent = 'Tap again to erase everything (this cannot be undone)'; }
+    }
+    else if (act === 'try-example') { set(exampleState()); }
+    else if (act === 'start-mine') { state = blankState(); setup = { step: 1, s: blankState() }; save(); render(); }
+    else if (act === 'setup-next') {
+      if (setup.step === 1) { const v = $('#s-bal').value; if (v === '') { $('#s-bal').focus(); $('#s-bal').placeholder = 'Type your balance (0 is fine)'; return; } }
+      if (setup.step >= 1) readSetupStep(); setup.step++; render(); window.scrollTo(0, 0);
+    }
+    else if (act === 'setup-back') { readSetupStep(); setup.step = Math.max(0, setup.step - 1); render(); }
+    else if (act === 'setup-addbill') {
+      const cur = state.currency; state.currency = setup.s.currency; // show the right symbol in the editor
+      editBill(null, b => { setup.s.bills.push(b); render(); });
+      state.currency = cur;
+    }
+    else if (act === 'setup-finish') {
+      readSetupStep();
+      const s = setup.s; s.setupDone = true; s.view = 'today'; s.billsStart = today(); s.bills.forEach(b => { b.start = today(); });
+      setup = null; set(s); toast('All set. This is your number.');
+    }
+  });
+
+  // service worker when hosted (not on file://)
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !DEMO && window.STEADY_SW) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  if (DEMO && !state) state = exampleState();
+  render();
+  window.__steady = { get state() { return state; }, render };
+})();
+</script>
+</body>
+</html>
